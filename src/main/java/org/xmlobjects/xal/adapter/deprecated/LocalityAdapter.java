@@ -155,7 +155,7 @@ public class LocalityAdapter extends AddressObjectAdapter<Locality> {
             postOffice = properties.getPostOffice();
         }
 
-        if (postBox != null)
+        if (postBox != null && (address == null || address.getPostOffice() == null))
             writer.writeElementUsingSerializer(Element.of(XALConstants.XAL_2_0_NAMESPACE, "PostBox"), postBox, PostBoxAdapter.class, namespaces);
         else if (postOffice != null)
             writer.writeElementUsingSerializer(Element.of(XALConstants.XAL_2_0_NAMESPACE, "PostOffice"), postOffice, PostOfficeAdapter.class, namespaces);

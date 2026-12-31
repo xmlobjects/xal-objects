@@ -116,7 +116,7 @@ public class PostOfficeAdapter extends AddressObjectAdapter<PostOffice> {
             writer.writeElementUsingSerializer(Element.of(XALConstants.XAL_2_0_NAMESPACE, "PostalRoute"), properties.getPostalRoute(), PostalRouteAdapter.class, namespaces);
 
         PostalDeliveryPoint postBox = null;
-        if (address != null && address.getLocality() == null && address.getPostalDeliveryPoint() != null && address.getPostalDeliveryPoint().getType() == PostalDeliveryPointType.PO_BOX) {
+        if (address != null && (address.getLocality() == null || address.getPostOffice() == object) && address.getPostalDeliveryPoint() != null && address.getPostalDeliveryPoint().getType() == PostalDeliveryPointType.PO_BOX) {
             postBox = address.getPostalDeliveryPoint();
         } else if (properties != null) {
             postBox = properties.getPostBox();

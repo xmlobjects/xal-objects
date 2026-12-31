@@ -153,4 +153,19 @@ class XAL20RoundTripTest {
             assertTrue(xml.contains(">Main<"), xml);
         }
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "<Locality>%s</Locality>",
+            "<Locality><DependentLocality>%s</DependentLocality></Locality>",
+            "<AdministrativeArea>%s</AdministrativeArea>"
+    })
+    void nameOfPostOfficeWithPostBoxIsKept(String parent) throws Exception {
+        Address address = read(addressDetails(parent.formatted("<PostOffice><PostOfficeName>Main</PostOfficeName>"
+                + "<PostBox><PostBoxNumber>1</PostBoxNumber></PostBox></PostOffice>")));
+
+        String xml = write(address);
+        assertEquals(1, count(xml, "PostBox"), xml);
+        assertTrue(xml.matches("(?s).*PostOfficeName>Main</.*<([A-Za-z0-9]+:)?PostBox>.*</([A-Za-z0-9]+:)?PostOffice>.*"), xml);
+    }
 }

@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed empty xAL 2.0 `PostOffice` and `PostalCode` elements being written to xAL 3.0, which is not valid.
+- Fixed the name of an xAL 2.0 `PostOffice` being lost if the address also has a `PostBox`.
 
 ## [3.0.1] - 2026-12-27
 
