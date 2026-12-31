@@ -9,7 +9,7 @@ plugins {
 }
 
 group = 'org.xmlobjects.xal'
-version = '3.0.1'
+version = '3.0.2-SNAPSHOT'
 description = 'A Java mapping for the OASIS eXtensible Address Language (xAL)'
 ext.date = new Date()
 
