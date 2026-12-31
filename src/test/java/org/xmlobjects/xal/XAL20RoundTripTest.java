@@ -7,6 +7,8 @@ package org.xmlobjects.xal;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.xmlobjects.XMLObjects;
 import org.xmlobjects.stream.XMLReader;
 import org.xmlobjects.stream.XMLReaderFactory;
@@ -19,6 +21,7 @@ import java.io.StringReader;
 import java.io.StringWriter;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -37,9 +40,13 @@ class XAL20RoundTripTest {
     }
 
     private static String write(Address address) throws Exception {
+        return write(address, XALConstants.XAL_2_0_NAMESPACE);
+    }
+
+    private static String write(Address address, String namespace) throws Exception {
         StringWriter out = new StringWriter();
         try (XMLWriter writer = XMLWriterFactory.newInstance(xmlObjects).createWriter(out)) {
-            xmlObjects.toXML(writer, address, XALConstants.XAL_2_0_NAMESPACE);
+            xmlObjects.toXML(writer, address, namespace);
         }
 
         return out.toString();
@@ -77,5 +84,73 @@ class XAL20RoundTripTest {
 
         assertEquals("1", address.getOtherAttributes().getValue("urn:example", "a"));
         assertEquals("2", address.getOtherAttributes().getValue("urn:example", "b"));
+    }
+
+    private static String addressDetails(String content) {
+        return "<AddressDetails xmlns=\"" + XALConstants.XAL_2_0_NAMESPACE + "\">" + content + "</AddressDetails>";
+    }
+
+    private static int count(String xml, String element) {
+        return xml.split("<([A-Za-z0-9]+:)?" + element + "[ />]", -1).length - 1;
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "<Locality>%s</Locality>",
+            "<Locality><DependentLocality>%s</DependentLocality></Locality>",
+            "<AdministrativeArea>%s</AdministrativeArea>",
+            "<AdministrativeArea><SubAdministrativeArea>%s</SubAdministrativeArea></AdministrativeArea>"
+    })
+    void emptyPostOfficeIsOnlyWrittenToXAL20(String parent) throws Exception {
+        Address address = read(addressDetails(parent.formatted("<PostOffice Type=\"branch\"/>")));
+        assertNull(address.getPostOffice());
+        assertEquals(0, count(write(address, XALConstants.XAL_3_0_NAMESPACE), "PostOffice"));
+        assertEquals(1, count(write(address), "PostOffice"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "<Locality>%s</Locality>",
+            "<Locality><DependentLocality>%s</DependentLocality></Locality>",
+            "<Locality><PostOffice>%s</PostOffice></Locality>",
+            "<Locality><PostBox><PostBoxNumber>1</PostBoxNumber>%s</PostBox></Locality>",
+            "<Locality><Thoroughfare>%s</Thoroughfare></Locality>",
+            "<Locality><Premise>%s</Premise></Locality>",
+            "<Locality><Premise><SubPremise>%s</SubPremise></Premise></Locality>",
+            "<AdministrativeArea>%s</AdministrativeArea>",
+            "<AdministrativeArea><SubAdministrativeArea>%s</SubAdministrativeArea></AdministrativeArea>"
+    })
+    void emptyPostalCodeIsOnlyWrittenToXAL20(String parent) throws Exception {
+        Address address = read(addressDetails(parent.formatted("<PostalCode/>")));
+        assertNull(address.getPostCode());
+        assertEquals(0, count(write(address, XALConstants.XAL_3_0_NAMESPACE), "PostCode"));
+        assertEquals(1, count(write(address), "PostalCode"));
+    }
+
+    @Test
+    void contentOfPostOfficeWithoutNameIsKept() throws Exception {
+        Address address = read(addressDetails("<Locality><PostOffice>"
+                + "<PostBox><PostBoxNumber>1</PostBoxNumber></PostBox>"
+                + "<PostalCode><PostalCodeNumber>2</PostalCodeNumber></PostalCode></PostOffice></Locality>"));
+
+        String xml = write(address, XALConstants.XAL_3_0_NAMESPACE);
+        assertEquals(0, count(xml, "PostOffice"), xml);
+        assertEquals(1, count(xml, "PostalDeliveryPoint"), xml);
+        assertEquals(1, count(xml, "PostCode"), xml);
+
+        xml = write(address);
+        assertEquals(1, count(xml, "PostBoxNumber"), xml);
+        assertEquals(1, count(xml, "PostalCodeNumber"), xml);
+    }
+
+    @Test
+    void namedPostOfficeAfterEmptyPostOfficeIsKept() throws Exception {
+        Address address = read(addressDetails("<Locality><PostOffice/><DependentLocality>"
+                + "<PostOffice><PostOfficeName>Main</PostOfficeName></PostOffice></DependentLocality></Locality>"));
+
+        for (String namespace : List.of(XALConstants.XAL_2_0_NAMESPACE, XALConstants.XAL_3_0_NAMESPACE)) {
+            String xml = write(address, namespace);
+            assertTrue(xml.contains(">Main<"), xml);
+        }
     }
 }

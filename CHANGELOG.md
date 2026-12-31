@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- Fixed empty xAL 2.0 `PostOffice` and `PostalCode` elements being written to xAL 3.0, which is not valid.
+
 ## [3.0.1] - 2026-12-27
 
 ### Changed

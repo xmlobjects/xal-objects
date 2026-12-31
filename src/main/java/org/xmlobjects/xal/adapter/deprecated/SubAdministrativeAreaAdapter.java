@@ -75,14 +75,14 @@ public class SubAdministrativeAreaAdapter extends AddressObjectAdapter<SubAdmini
                 }
                 case "PostOffice" -> {
                     PostOffice postOffice = reader.getObjectUsingBuilder(PostOfficeAdapter.class);
-                    if (address != null && address.getPostOffice() == null)
+                    if (address != null && address.getPostOffice() == null && postOffice.isSetIdentifiers())
                         address.setPostOffice(postOffice);
                     else
                         object.getDeprecatedProperties().setPostOffice(postOffice);
                 }
                 case "PostalCode" -> {
                     PostCode postalCode = reader.getObjectUsingBuilder(PostalCodeAdapter.class);
-                    if (address != null && address.getPostCode() == null)
+                    if (address != null && address.getPostCode() == null && postalCode.isSetIdentifiers())
                         address.setPostCode(postalCode);
                     else
                         object.getDeprecatedProperties().setPostalCode(postalCode);

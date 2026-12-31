@@ -72,7 +72,7 @@ public class PostBoxAdapter extends AddressObjectAdapter<PostalDeliveryPoint> {
                         object.getDeprecatedProperties().setFirm(reader.getObjectUsingBuilder(FirmAdapter.class));
                 case "PostalCode" -> {
                     PostCode postalCode = reader.getObjectUsingBuilder(PostalCodeAdapter.class);
-                    if (address != null && address.getPostCode() == null)
+                    if (address != null && address.getPostCode() == null && postalCode.isSetIdentifiers())
                         address.setPostCode(postalCode);
                     else
                         object.getDeprecatedProperties().setPostalCode(postalCode);

@@ -83,7 +83,7 @@ public class LocalityAdapter extends AddressObjectAdapter<Locality> {
                 }
                 case "PostOffice" -> {
                     PostOffice postOffice = reader.getObjectUsingBuilder(PostOfficeAdapter.class);
-                    if (address != null && address.getPostOffice() == null)
+                    if (address != null && address.getPostOffice() == null && postOffice.isSetIdentifiers())
                         address.setPostOffice(postOffice);
                     else
                         object.getDeprecatedProperties().setPostOffice(postOffice);
@@ -108,7 +108,7 @@ public class LocalityAdapter extends AddressObjectAdapter<Locality> {
                         object.setSubLocality(reader.getObjectUsingBuilder(DependentLocalityAdapter.class));
                 case "PostalCode" -> {
                     PostCode postalCode = reader.getObjectUsingBuilder(PostalCodeAdapter.class);
-                    if (address != null && address.getPostCode() == null)
+                    if (address != null && address.getPostCode() == null && postalCode.isSetIdentifiers())
                         address.setPostCode(postalCode);
                     else
                         object.getDeprecatedProperties().setPostalCode(postalCode);
